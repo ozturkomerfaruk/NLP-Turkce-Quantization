@@ -26,7 +26,13 @@ cd NLP-Turkce-Quantization
 
 Kurulum ve komutlar [yeniden üretim kılavuzunda](docs/reproducibility_v2.md). Makaledeki altı tablonun kaynakları [tablo eşlemesinde](docs/reproducibility_v2.md#manuscript-table-sources) listelenir. Kayıtlı skorlar, veri, model manifestleri ve deneyde kullanılan tokenizer ile ayar dosyaları Git’te yer alır. Model ağırlıkları, önbellekler ve yeni koşu çıktıları yerelde oluşturulur.
 
-Makale için bu araştırma paketine atıf verirken `git rev-parse HEAD` ile aldığınız tam commit kimliğini kullanın.
+## Makaleye eşlik eden araştırma paketi
+
+Makaledeki sayısal sonuçların dayanağı [sabit deney sürümüdür](https://github.com/ozturkomerfaruk/NLP-Turkce-Quantization/tree/c440d3acea0b6772a9f1352cb5ab70a166d396a6). Bu sürüm dört seçili TurBLiMP kategorisindeki 3.662 tekrarsız çifti, 444 doğrulanmış skor kontrol noktasını ve dokuz istatistik tablosunu içerir. Makaledeki hesaplamaları yeniden üretmek veya araştırma paketine atıf vermek için bu sabit bağlantıyı kullanın.
+
+[Makale tablolarının kaynakları](docs/reproducibility_v2.md#manuscript-table-sources), [kayıtlı skorların doğrulanması](docs/reproducibility_v2.md#verify-the-saved-scores) ve [dokuz istatistik tablosunun yeniden üretilmesi](docs/reproducibility_v2.md#recompute-tables-from-saved-scores) ayrı adımlar halinde belgelenmiştir. Bir yeniden üretim bildirirken kullandığınız depo sürümünü `git rev-parse HEAD` ile kaydedin.
+
+Çift kör değerlendirmede editöre sabit depo bağlantısı ayrı başlık sayfasında verilir. Hakemlere verilecek anonim ZIP deney girdilerini ve kayıtlı sonuçları kendi içinde taşır. Dosya bütünlüğü paketteki `SHA256SUMS.txt` ile doğrulanabilir.
 
 ## Araştırma kayıtları
 
