@@ -1,0 +1,11 @@
+# Colab extension: Qwen3-8B-Base across 16 TurBLiMP categories
+
+Open [`notebooks/qwen3_8b_colab.ipynb`](../notebooks/qwen3_8b_colab.ipynb) in Google Colab and select an A100 runtime. This extension is separate from the archived EuroLLM-1.7B and Qwen3-1.7B-Base MLX experiment. It does not change any published score.
+
+The data uses the same pinned TurBLiMP source revision (`297de13fb7a0ce524fe32e8b175c6b5255d66960`). The builder downloads all 16 core CSVs from that revision when needed, verifies their recorded SHA-256 values, rejects empty or identical sentences, and removes exact ordered sentence-pair duplicates within and across categories. The previous 3,662 pairs are preserved. The resulting 15,150 distinct pairs and category counts are in [`data/full_16/manifest.json`](../data/full_16/manifest.json). Run `python scripts/prepare_full_16_dataset.py` to verify and rebuild the file.
+
+The pinned model is [`Qwen/Qwen3-8B-Base`](https://huggingface.co/Qwen/Qwen3-8B-Base) at revision `49e3418fbbbca6ecbdf9608b4d22e5a407081db4`. The two new conditions are BF16 and bitsandbytes NF4 with double quantization and BF16 computation. **NF4 is a different quantization method from the affine MLX Q4 used in the earlier 1.7B results.** Compare BF16 and NF4 within this extension; do not interpret a cross-backend difference as a model-size effect alone.
+
+Each sentence is tokenized without added special tokens. BOS ID 151643 is prepended as context; EOS is not scored. Next-token log probabilities are computed in float32, summed, and divided by sentence token count for the mean score. A pair is correct when the good sentence has a strictly greater total or mean score. The scorer writes atomic 50-pair checkpoints to Google Drive, verifies experiment identity when resuming, and records GPU model, peak allocated GPU memory, timing, and package versions. A 32-pair smoke run precedes each full condition.
+
+Once all 303 chunks exist for **each** condition, run `scripts/summarize_colab_qwen3_8b.py`. It rejects incomplete or mismatched runs and writes per-category and overall paired accuracy to `qwen3_8b_accuracy.csv`. This is a descriptive summary; inferential analysis and manuscript text should follow after the experimental results have been inspected.

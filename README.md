@@ -47,4 +47,8 @@ Makaledeki sayısal sonuçların dayanağı [sabit deney sürümüdür](https://
 
 İlk 1.000 çiftlik EuroLLM deneyinin [başlangıç denetimi](docs/baseline_audit_v2.md), [ana tabloları](results/analysis/) ve [keşifsel parçalanma analizi](results/fragmentation_analysis/fragmentation_report.md) tarihsel karşılaştırma için erişilebilir.
 
+## Colab için 16 kategori ve Qwen3-8B genişletmesi
+
+[Colab defteri](notebooks/qwen3_8b_colab.ipynb) ve [deney yöntemi](docs/colab_qwen3_8b.md), 16 kategorideki 15.150 benzersiz çifti Qwen3-8B-Base ile BF16 ve NF4 koşullarında puanlamak için hazırlanmıştır. Bu genişletme, yukarıdaki arşivlenmiş dört kategorili sonuçlardan ayrıdır; henüz deney sonucu içermez.
+
 Özgün kod [MIT](LICENSE) lisanslıdır. Veri ve yukarı akış model bileşenlerinin lisansları [üçüncü taraf bildirimlerinde](THIRD_PARTY_NOTICES.md) yer alır.
