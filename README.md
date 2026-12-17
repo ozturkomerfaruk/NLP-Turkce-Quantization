@@ -49,6 +49,6 @@ Makaledeki sayısal sonuçların dayanağı [sabit deney sürümüdür](https://
 
 ## Colab için 16 kategori ve Qwen3-8B genişletmesi
 
-[Colab defteri](notebooks/qwen3_8b_colab.ipynb) ve [deney yöntemi](docs/colab_qwen3_8b.md), 16 kategorideki 15.150 benzersiz çifti Qwen3-8B-Base ile BF16 ve NF4 koşullarında puanlamak için hazırlanmıştır. Bu genişletme, yukarıdaki arşivlenmiş dört kategorili sonuçlardan ayrıdır; henüz deney sonucu içermez.
+[Colab defteri](notebooks/qwen3_8b_colab.ipynb) ve [deney yöntemi](docs/colab_qwen3_8b.md) kullanılarak 16 kategorideki 15.150 benzersiz çift, Qwen3-8B-Base ile BF16 ve NF4 koşullarında A100 GPU üzerinde puanlandı. Tam [sonuç raporu ve ham puan arşivi](results/colab_qwen3_8b/) yer alır. Genel doğruluk, ortalama log olasılıkta BF16 %64,76 ve NF4 %65,35; toplam log olasılıkta BF16 %69,52 ve NF4 %71,03 oldu. Bu genişletme, yukarıdaki arşivlenmiş dört kategorili 1.7B MLX deneyinden ayrı değerlendirilmelidir.
 
 Özgün kod [MIT](LICENSE) lisanslıdır. Veri ve yukarı akış model bileşenlerinin lisansları [üçüncü taraf bildirimlerinde](THIRD_PARTY_NOTICES.md) yer alır.
