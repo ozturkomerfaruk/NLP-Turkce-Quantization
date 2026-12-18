@@ -141,27 +141,38 @@ for (dependence in c("template", "independent_pairs")) {
   for (m in methods) {
     progress(paste("Starting NF4 category heterogeneity", dependence, m))
     y <- effect("nf4", m)
-    cat <- factor(d$category, levels = categories)
-    fit <- lm(y ~ 0 + cat)
-    vc <- tryCatch(vcovCR(fit, cluster = cluster, type = "CR2"), error = function(e) NULL)
     result <- data.frame(estimate_pp = NA_real_, se_pp = NA_real_, df = NA_real_,
                          lo_pp = NA_real_, hi_pp = NA_real_, p_raw = NA_real_)
-    if (!is.null(vc)) {
-      constraints <- cbind(-1, diag(length(categories) - 1L))
-      contrast_vc <- constraints %*% vc %*% t(constraints)
-      if (full_rank(vc) && full_rank(contrast_vc)) {
-        wt <- tryCatch(Wald_test(fit, constraints, vcov = vc, test = "HTZ"), error = function(e) NULL)
-        if (!is.null(wt) && is.finite(wt$p_val) && is.finite(wt$df_denom) && wt$df_denom > 0)
-          result$p_raw <- wt$p_val
+    category_variable <- vapply(categories, function(cat) {
+      values <- y[d$category == cat]
+      any(values != values[1])
+    }, logical(1))
+    for (cat in categories) {
+      ix <- d$category == cat
+      s <- scalar(y[ix], cluster[ix])
+      add("heterogeneity", data.frame(dependence, method = m, category = cat,
+                                       n = sum(ix), delta_pp = s$estimate_pp,
+                                       lo_pp = s$lo_pp, hi_pp = s$hi_pp))
+    }
+    # Categories with no observed effect variation give zero covariance columns.
+    # The prespecified 15-contrast HTZ test then has a singular covariance and
+    # is unestimable; check this before fitting a large, dense global model.
+    if (all(category_variable)) {
+      cat <- factor(d$category, levels = categories)
+      fit <- lm(y ~ 0 + cat)
+      vc <- tryCatch(vcovCR(fit, cluster = cluster, type = "CR2"), error = function(e) NULL)
+      if (!is.null(vc)) {
+        constraints <- cbind(-1, diag(length(categories) - 1L))
+        contrast_vc <- constraints %*% vc %*% t(constraints)
+        if (full_rank(vc) && full_rank(contrast_vc)) {
+          wt <- tryCatch(Wald_test(fit, constraints, vcov = vc, test = "HTZ"), error = function(e) NULL)
+          if (!is.null(wt) && is.finite(wt$p_val) && is.finite(wt$df_denom) && wt$df_denom > 0)
+            result$p_raw <- wt$p_val
+        }
       }
-      ct <- tryCatch(coef_test(fit, vcov = vc, test = "Satterthwaite"), error = function(e) NULL)
-      if (!is.null(ct)) for (i in seq_along(categories)) {
-        se <- ct$SE[i]; df <- ct$df_Satt[i]
-        radius <- if (is.finite(se) && is.finite(df) && df > 0) qt(.975, df) * se else NA_real_
-        add("heterogeneity", data.frame(dependence, method = m, category = categories[i],
-                                         n = sum(d$category == categories[i]), delta_pp = 100 * coef(fit)[i],
-                                         lo_pp = 100 * (coef(fit)[i] - radius), hi_pp = 100 * (coef(fit)[i] + radius)))
-      }
+    } else {
+      progress(paste("HTZ unestimable: zero within-category effect variance in",
+                     paste(categories[!category_variable], collapse = ", ")))
     }
     add("tests", data.frame(dependence, family = "nf4_category_heterogeneity", precision = "nf4",
                              method = m, contrast = "15_equal_category_contrasts_HTZ", result))
