@@ -14,8 +14,10 @@ import shutil
 import tempfile
 import threading
 import time
+import urllib.request
 from pathlib import Path
 
+from prepare_dataset import SOURCE_BASE
 from prepare_revision_analysis import cluster_key
 from score_main import ROOT, read_jsonl, sha256
 
@@ -38,6 +40,19 @@ def load_dataset():
         raise ValueError("The fixed 16-category dataset or manifest is invalid")
     for filename, expected in manifest["source_file_sha256"].items():
         path = DATA.parent / "raw" / filename
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_suffix(path.suffix + ".tmp")
+            try:
+                request = urllib.request.Request(SOURCE_BASE + filename,
+                                                 headers={"User-Agent": "turblimp-research/1.0"})
+                with urllib.request.urlopen(request, timeout=60) as source, temporary.open("wb") as target:
+                    shutil.copyfileobj(source, target)
+                if sha256(temporary) != expected:
+                    raise ValueError(f"Downloaded source CSV differs from manifest: {filename}")
+                os.replace(temporary, path)
+            finally:
+                temporary.unlink(missing_ok=True)
         if sha256(path) != expected:
             raise ValueError(f"Pinned source CSV changed: {path}")
     return rows, digest
