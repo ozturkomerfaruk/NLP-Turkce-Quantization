@@ -200,7 +200,10 @@ def main():
 
     if not torch.cuda.is_available() or torch.cuda.get_device_name(0).find("A100") < 0:
         raise RuntimeError("Select a Colab A100 GPU")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, token=True)
+    # The pinned EuroLLM tokenizer has a SentencePiece model. Colab's protobuf
+    # runtime can be older than the fast-tokenizer conversion helper's gencode.
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, token=True,
+                                              use_fast=False)
     bos = tokenizer.bos_token_id
     if bos is None or tokenizer.eos_token_id == bos:
         raise ValueError("EuroLLM tokenizer BOS must be distinct from EOS")
