@@ -40,6 +40,13 @@ length_rows <- list(); predicate <- list(); tests <- list(); heterogeneity <- li
 add <- function(name, row) {
   values <- get(name, envir = .GlobalEnv)
   assign(name, c(values, list(row)), envir = .GlobalEnv)
+  if (name == "tests")
+    write.csv(do.call(rbind, get(name, envir = .GlobalEnv)),
+              file.path(out, "cluster_robust_results_partial.csv"), row.names = FALSE, na = "")
+}
+progress <- function(label) {
+  cat(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), label, "\n")
+  flush.console()
 }
 for (sample in c("full", "previous_four", "new_twelve")) {
   sub <- switch(sample, full = d, previous_four = d[d$in_previous_four == 1L, ],
@@ -85,6 +92,14 @@ for (sample in c("full", "previous_four", "new_twelve")) {
     }
   }
 }
+for (name in c("overall_accuracy", "category_accuracy", "decision_transitions",
+               "token_length_analysis", "predicate_sensitivity")) {
+  rows <- switch(name, overall_accuracy = accuracy, category_accuracy = category_accuracy,
+                 decision_transitions = transitions, token_length_analysis = length_rows,
+                 predicate_sensitivity = predicate)
+  write.csv(do.call(rbind, rows), file.path(out, paste0(name, ".csv")), row.names = FALSE, na = "")
+}
+progress("Descriptive tables saved")
 
 full_rank <- function(v) {
   if (any(!is.finite(v))) return(FALSE)
@@ -94,6 +109,7 @@ full_rank <- function(v) {
 for (dependence in c("template", "independent_pairs")) {
   cluster <- if (dependence == "template") d$cluster else seq_len(nrow(d))
   for (p in c("int8", "nf4")) for (m in methods) {
+    progress(paste("Starting precision effect", dependence, p, m))
     s <- scalar(effect(p, m), cluster)
     add("tests", data.frame(dependence, family = "precision_effects", precision = p, method = m,
                              contrast = "vs_fp16", s))
@@ -112,6 +128,7 @@ for (dependence in c("template", "independent_pairs")) {
     }
   }
   for (p in precisions) {
+    progress(paste("Starting scoring comparison", dependence, p))
     s <- scalar(correct(p, "total") - correct(p, "mean"), cluster)
     add("tests", data.frame(dependence, family = "scoring_comparisons", precision = p,
                              method = "total_minus_mean", contrast = "accuracy", s))
@@ -122,6 +139,7 @@ for (dependence in c("template", "independent_pairs")) {
     }
   }
   for (m in methods) {
+    progress(paste("Starting NF4 category heterogeneity", dependence, m))
     y <- effect("nf4", m)
     cat <- factor(d$category, levels = categories)
     fit <- lm(y ~ 0 + cat)
@@ -176,4 +194,6 @@ sizes <- as.integer(table(d$cluster))
 write.csv(data.frame(cluster_size = as.integer(names(table(sizes))),
                      clusters = as.integer(table(sizes))), file.path(out, "cluster_sizes.csv"), row.names = FALSE)
 writeLines(capture.output(sessionInfo()), file.path(out, "session_info.txt"))
+if (file.exists(file.path(out, "cluster_robust_results_partial.csv")))
+  file.remove(file.path(out, "cluster_robust_results_partial.csv"))
 cat("Analyzed", nrow(d), "pairs across", length(unique(d$cluster)), "clusters\n")
