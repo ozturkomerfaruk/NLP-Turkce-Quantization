@@ -1,8 +1,22 @@
 # Türkçe dilbilgisel yargılarda model nicemleme
 
-*Weight Quantization and the Stability of Turkish Grammatical Judgments in EuroLLM and Qwen* makalesinin yeniden üretim paketi.
+*Weight Quantization and the Stability of Turkish Grammatical Judgments in EuroLLM-9B and Qwen3-8B-Base* makalesinin yeniden üretim paketi.
 
-Bu araştırma paketi, EuroLLM-1.7B ve Qwen3-1.7B-Base modellerinin FP16, Q8 ve Q4 yapılandırmalarını aynı 3.662 TurBLiMP minimal çifti üzerinde karşılaştırır. Her çift için toplam ve ortalama token log-olasılığı, modelin veri kümesinde tercih edilen cümleyi seçip seçmediğini belirlemek üzere ayrı ayrı değerlendirilir.
+## Ana deney: EuroLLM-9B ve Qwen3-8B-Base
+
+İki model, TurBLiMP'in 16 temel kategorisinin tamamından aynı 15.150 benzersiz minimal çift üzerinde değerlendirildi. FP16, LLM.int8 ve 4-bit NF4 yapılandırmalarında ortalama ve toplam token log-olasılıkları kullanıldı. Her nicelenmiş yapılandırma kendi modelinin FP16 referansıyla, iki modelin niceleme etkileri ise aynı çiftler üzerinden karşılaştırıldı.
+
+| İçerik | Sonuçlar ve yeniden üretim |
+| --- | --- |
+| İki modelin karşılaştırması | [Doğruluk, tercih değişimleri, TOST, eşleştirilmiş karşılaştırmalar, GPU ölçümleri ve 16 kategori](results/qwen3_8b_matched/manuscript_tables.md) |
+| EuroLLM-9B | [Deney kaydı ve istatistikler](results/eurollm_9b/), [ham sonuç arşivi](results/eurollm_9b/results.zip), [Colab defteri](notebooks/eurollm_9b_colab.ipynb) |
+| Qwen3-8B-Base | [Deney kaydı](results/qwen3_8b_matched/), [ham sonuç ve karşılaştırma arşivi](results/qwen3_8b_matched/qwen3_8b_matched_manuscript_bundle.zip), [Colab defteri](notebooks/qwen3_8b_matched_colab.ipynb) |
+
+Ana deney için makalede verilen [sabit depo sürümü](https://github.com/ozturkomerfaruk/NLP-Turkce-Quantization/tree/c79c99f2d81335b65511781a4bf6cd47a3c1815d) her iki modelin sonuçlarını içerir. [Veri manifesti](data/full_16/manifest.json), iki modelde kullanılan ortak veri setini tanımlar.
+
+## Ön deney: EuroLLM-1.7B ve Qwen3-1.7B-Base
+
+Ön deney, iki 1.7B modelin FP16, Q8 ve Q4 yapılandırmalarını dört kategorideki aynı 3.662 TurBLiMP minimal çifti üzerinde karşılaştırdı.
 
 | Model | Skor | FP16 | Q8 | Q4 |
 | --- | --- | ---: | ---: | ---: |
@@ -13,7 +27,7 @@ Bu araştırma paketi, EuroLLM-1.7B ve Qwen3-1.7B-Base modellerinin FP16, Q8 ve 
 
 Tablo, 3.662 çiftin eşit ağırlıklı doğruluğunu gösterir. Q8 doğruluğu, her iki model ve puanlama kuralında önceden belirlenen ±1 yüzde puanlık marj içinde FP16’ya eşdeğer bulundu. Q4 doğruluğu dört karşılaştırmada 2,24–3,22 yüzde puan düştü. Her iki bulgu 2.662 önceden puanlanmamış çiftte de gözlendi. Tekil tercih değişimleri, kategoriye eşit ağırlık veren Macro Accuracy ve belirsizlik aralıkları [istatistik tablolarında](results/revision_v2/statistics/) yer alır.
 
-## Sonuçları yeniden üretme
+## Ön deneyin sonuçlarını yeniden üretme
 
 ```bash
 git clone --single-branch --branch revision/major-revision-v2 \
@@ -24,11 +38,11 @@ cd NLP-Turkce-Quantization
 - **Kayıtlı skorlardan analiz.** Python 3.12 ve R ile 444 kontrol noktasının SHA-256 değerlerini doğrulayın, dokuz istatistik tablosunu yeniden hesaplayın ve arşivle karşılaştırın. Bu yol macOS veya Linux üzerinde model ağırlığı ve GPU gerektirmeden çalışır.
 - **Ağırlıklardan tam deney.** Apple Silicon ve Metal destekli MLX ortamında kaynak ağırlıkları sabit sürümlerden indirip altı yapılandırmayı oluşturun. Küçük doğrulama koşularının ardından 3.662 çifti yeniden puanlayın. Karşılaştırma komutu her model, hassasiyet ve skor kuralı için doğru sayısını, değişen tercihleri ve en büyük cümle skoru farkını verir.
 
-Kurulum ve komutlar [yeniden üretim kılavuzunda](docs/reproducibility_v2.md). Makaledeki altı tablonun kaynakları [tablo eşlemesinde](docs/reproducibility_v2.md#manuscript-table-sources) listelenir. Kayıtlı skorlar, veri, model manifestleri ve deneyde kullanılan tokenizer ile ayar dosyaları Git’te yer alır. Model ağırlıkları, önbellekler ve yeni koşu çıktıları yerelde oluşturulur.
+Ön deneyin kurulum ve komutları [yeniden üretim kılavuzunda](docs/reproducibility_v2.md) yer alır. Kayıtlı skorlar, veri, model manifestleri ve deneyde kullanılan tokenizer ile ayar dosyaları Git’te yer alır. Model ağırlıkları, önbellekler ve yeni koşu çıktıları yerelde oluşturulur.
 
-## Makaleye eşlik eden araştırma paketi
+## Ön deneyin sabit arşivi
 
-Makaledeki sayısal sonuçların dayanağı [sabit deney sürümüdür](https://github.com/ozturkomerfaruk/NLP-Turkce-Quantization/tree/c440d3acea0b6772a9f1352cb5ab70a166d396a6). Bu sürüm dört seçili TurBLiMP kategorisindeki 3.662 tekrarsız çifti, 444 doğrulanmış skor kontrol noktasını ve dokuz istatistik tablosunu içerir. Makaledeki hesaplamaları yeniden üretmek veya araştırma paketine atıf vermek için bu sabit bağlantıyı kullanın.
+[Sabit ön deney sürümü](https://github.com/ozturkomerfaruk/NLP-Turkce-Quantization/tree/c440d3acea0b6772a9f1352cb5ab70a166d396a6) dört seçili TurBLiMP kategorisindeki 3.662 tekrarsız çifti, 444 doğrulanmış skor kontrol noktasını ve dokuz istatistik tablosunu içerir.
 
 [Makale tablolarının kaynakları](docs/reproducibility_v2.md#manuscript-table-sources), [kayıtlı skorların doğrulanması](docs/reproducibility_v2.md#verify-the-saved-scores) ve [dokuz istatistik tablosunun yeniden üretilmesi](docs/reproducibility_v2.md#recompute-tables-from-saved-scores) ayrı adımlar halinde belgelenmiştir. Bir yeniden üretim bildirirken kullandığınız depo sürümünü `git rev-parse HEAD` ile kaydedin.
 
@@ -47,8 +61,8 @@ Makaledeki sayısal sonuçların dayanağı [sabit deney sürümüdür](https://
 
 İlk 1.000 çiftlik EuroLLM deneyinin [başlangıç denetimi](docs/baseline_audit_v2.md), [ana tabloları](results/analysis/) ve [keşifsel parçalanma analizi](results/fragmentation_analysis/fragmentation_report.md) tarihsel karşılaştırma için erişilebilir.
 
-## Colab için 16 kategori ve Qwen3-8B genişletmesi
+## Keşifsel Qwen3-8B BF16/NF4 çalıştırması
 
-[Colab defteri](notebooks/qwen3_8b_colab.ipynb) ve [deney yöntemi](docs/colab_qwen3_8b.md) kullanılarak 16 kategorideki 15.150 benzersiz çift, Qwen3-8B-Base ile BF16 ve NF4 koşullarında A100 GPU üzerinde puanlandı. Tam [sonuç raporu ve ham puan arşivi](results/colab_qwen3_8b/) yer alır. Genel doğruluk, ortalama log olasılıkta BF16 %64,76 ve NF4 %65,35; toplam log olasılıkta BF16 %69,52 ve NF4 %71,03 oldu. Bu genişletme, yukarıdaki arşivlenmiş dört kategorili 1.7B MLX deneyinden ayrı değerlendirilmelidir.
+Ana deneyden önceki BF16/NF4 çalıştırmasının [Colab defteri](notebooks/qwen3_8b_colab.ipynb), [yöntemi](docs/colab_qwen3_8b.md) ve [sonuç arşivi](results/colab_qwen3_8b/) tarihsel kayıt olarak saklanır. Makaledeki eşleştirilmiş Qwen3-8B-Base sonuçları yukarıdaki ana deney paketindedir.
 
 Özgün kod [MIT](LICENSE) lisanslıdır. Veri ve yukarı akış model bileşenlerinin lisansları [üçüncü taraf bildirimlerinde](THIRD_PARTY_NOTICES.md) yer alır.
