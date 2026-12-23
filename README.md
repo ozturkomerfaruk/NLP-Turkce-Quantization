@@ -14,6 +14,12 @@
 
 Ana deney için makalede verilen [sabit depo sürümü](https://github.com/ozturkomerfaruk/NLP-Turkce-Quantization/tree/c79c99f2d81335b65511781a4bf6cd47a3c1815d) her iki modelin sonuçlarını içerir. [Veri manifesti](data/full_16/manifest.json), iki modelde kullanılan ortak veri setini tanımlar.
 
+## Küçük revizyon için BF16 doğrulaması
+
+Qwen3-8B-Base, ortak 3.662 çiftte NVIDIA L4 üzerinde BF16 ile yeniden puanlandı. Total doğruluğu FP16 arşivinde %72,31, yeni BF16 koşusunda %72,64 oldu. [Colab defteri](notebooks/qwen3_8b_bf16_minor_revision.ipynb) karşılaştırmayı ve yeniden çalıştırma kodunu içerir. [Sonuç ZIP’i](results/qwen3_8b_bf16_minor_revision.zip) çift bazındaki skorları, model yükleme kayıtlarını ve koşu özetini içerir.
+
+[Ayrıntılı doğrulama raporu](results/qwen3_8b_extended_validation.md) yeni L4 koşusunu önceki A100 BF16 sonuçlarıyla karşılaştırır. [Makale sayı denetimi](results/manuscript_numeric_audit.csv) 12 tablo ve metindeki sonuçlar için kayıtlı skorlar ve çalışma kayıtlarından yapılan karşılaştırmaları içerir.
+
 ## Ön deney: EuroLLM-1.7B ve Qwen3-1.7B-Base
 
 Ön deney, iki 1.7B modelin FP16, Q8 ve Q4 yapılandırmalarını dört kategorideki aynı 3.662 TurBLiMP minimal çifti üzerinde karşılaştırdı.
